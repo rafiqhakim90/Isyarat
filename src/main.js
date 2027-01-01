@@ -4,7 +4,7 @@ import { loadCourse, loadSign } from './data.js';
 import { PEOPLE } from './figure.js';
 import { LANGS, REVIEWED } from './i18n.js';
 import { again, choices, Lesson, lessonSteps, mixSteps, path, RULES, STRONGEST, withoutCamera } from './lesson.js';
-import { calm, caption, COLORS, INK, label, stars as paintStars, trackingLines, wall } from './paint.js';
+import { calm, caption, COLORS, INK, label, stars as paintStars, skeleton, wall } from './paint.js';
 import { Player } from './player.js';
 import { addStars, currentStreak, due, finishLesson, met, practisedToday, progress, resetProgress, setting, strength } from './progress.js';
 import { canRecord, startRecording } from './recorder.js';
@@ -637,19 +637,19 @@ function drawYou(box, tight) {
   ctx.scale(-1, 1);
   ctx.drawImage(source, sx, sy, w / k, h / k, 0, 0, w, h);
   ctx.restore();
-  if (!progress.settings.lines || !frame) return;
+  if (!progress.settings.skeleton || !frame) return;
   ctx.save();
   ctx.beginPath();
   ctx.rect(x, y, w, h);
   ctx.clip();
-  trackingLines(ctx, frame, (p) => [x + w - (p[0] - sx) * k, y + (-p[1] - sy) * k], Math.max(2, w * 0.005));
+  skeleton(ctx, frame, (p) => [x + w - (p[0] - sx) * k, y + (-p[1] - sy) * k], Math.max(2.5, Math.min(w, h) * 0.008));
   ctx.restore();
 }
 
 function drawResult(now, { w, h }) {
   // In a recording the words go into the picture too: the panel next to it is not in the video.
   const talk = !!stopRecording, unit = Math.min(w, h), foot = talk ? unit * 0.44 : 0;
-  replay.draw(ctx, { x: 0, y: 0, w, h: h - foot }, now, sign.color, { you: T.you, signer: T.signer });
+  replay.draw(ctx, { x: 0, y: 0, w, h: h - foot }, now, sign.color, { you: T.you, signer: T.signer }, progress.settings.skeleton);
   if (!talk) return;
   ctx.fillStyle = '#fff';
   ctx.fillRect(0, h - foot, w, foot);

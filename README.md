@@ -78,7 +78,7 @@ Read these with care. The 41 signs were picked **because** they pass this test, 
 
 All rules and limits are at the top of `src/scoring.js`. Other signs are compared too: if one fits clearly better, the app says so. Movements are lined up in time, so speed hardly matters, and compared with **every** recording of the sign; the closest counts. Used: palm position relative to the shoulders, finger bend, thumb, palm direction, pointing direction, movement. The mirrored version is tried too, for left-handers. Depth is never used for tips, because one camera cannot measure it. If a hand could not be seen for too long, there is no rating and the app says which hand.
 
-**The 3D signer** (`src/figure.js`, `src/stage.js`) is built in code around the recorded joints, with no model files. Joints are where the recording has them; clothes, hair and face are made up. What the hand tracking sees is never shown, unless switched on in the settings under the "i" button.
+**The 3D signer** (`src/figure.js`, `src/stage.js`) is built in code around the recorded joints, with no model files. Joints are where the recording has them; clothes, hair and face are made up. The signer is a figure, never a skeleton. The skeleton the tracking sees is drawn over the **learner's own** camera picture, live and in the comparison afterwards; it can be switched off in the settings under the "i" button.
 
 **Hand tracking:** MediaPipe Hand + Pose (lite) was chosen over Holistic. On the rendered signers it recognised 47 of 52 recordings, against 44 for Holistic, and it was faster. At start the app times GPU and CPU on the device and keeps the faster one.
 

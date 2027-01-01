@@ -1,7 +1,7 @@
 // After an attempt: your own video next to the signer, moment by moment, with a ring around the
 // hand to fix and an arrow to where it should go.
 
-import { arrow, COLORS, INK, label, ring, wall } from './paint.js';
+import { arrow, COLORS, INK, label, ring, skeleton, wall } from './paint.js';
 import { Player } from './player.js';
 
 const STEP_MS = 95; // a little slower than life
@@ -21,7 +21,7 @@ export class Replay {
     this.steps = result.path.filter(([i], k, all) => k === 0 || i !== all[k - 1][0] || k === all.length - 1);
   }
 
-  draw(ctx, box, now, color, words) {
+  draw(ctx, box, now, color, words, lines) {
     this.#start ??= now;
     const last = this.steps.length - 1;
     const k = Math.min(last, Math.floor(((now - this.#start) % (last * STEP_MS + 1000)) / STEP_MS));
@@ -32,7 +32,7 @@ export class Replay {
     const you = { x: left, y: box.y, w: side - gap, h: box.h }, them = { x: left + side + gap, y: box.y, w: side - gap, h: box.h };
     this.player.hold(theirs.source.t);
     this.#signer(ctx, them);
-    this.#learner(ctx, you, mine, theirs);
+    this.#learner(ctx, you, mine, theirs, lines);
     const size = Math.max(13, Math.min(box.h * 0.05, side * 0.085));
     label(ctx, words.you, you.x + you.w / 2, you.y + size * 1.3, size);
     label(ctx, words.signer, them.x + them.w / 2, them.y + size * 1.3, size);
@@ -57,7 +57,7 @@ export class Replay {
     return [...new Set(this.result.tips.map((t) => t.side).filter(Boolean))];
   }
 
-  #learner(ctx, box, mine, theirs) {
+  #learner(ctx, box, mine, theirs, lines) {
     const { w, h } = this.size;
     const shot = this.shots.reduce((a, b) => (Math.abs(b.t - mine.t) < Math.abs(a.t - mine.t) ? b : a));
     const frame = this.attempt.reduce((a, b) => (Math.abs(b.t - mine.t) < Math.abs(a.t - mine.t) ? b : a));
@@ -84,8 +84,10 @@ export class Replay {
     ctx.rect(box.x, box.y, box.w, box.h);
     ctx.clip();
     const width = mine.width ?? (l && r ? Math.hypot(l[0] - r[0], l[1] - r[1]) : w / 4);
+    const ownSide = (s) => (this.result.mirrored ? (s === 'left' ? 'right' : 'left') : s);
+    if (lines) skeleton(ctx, frame, put, Math.max(2, box.w * 0.009), this.#sides().map(ownSide));
     for (const s of this.#sides()) {
-      const own = this.result.mirrored ? (s === 'left' ? 'right' : 'left') : s;
+      const own = ownSide(s);
       const at = frame.hands[own]?.picture[9] ?? frame.body[`${own}_wrist`];
       if (!at) continue;
       const p = put(at), radius = width * 0.3 * k, line = box.w * 0.013;

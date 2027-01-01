@@ -3,7 +3,7 @@
 import { remember, streak, urgent } from './lesson.js';
 
 const KEY = 'isyarat-2';
-const empty = () => ({ signs: {}, lessons: {}, days: [], points: 0, settings: { lang: 'en', leftHanded: false, lines: false } });
+const empty = () => ({ signs: {}, lessons: {}, days: [], points: 0, settings: { lang: 'en', leftHanded: false, skeleton: true } });
 
 function read() {
   const fresh = empty();

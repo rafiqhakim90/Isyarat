@@ -1,7 +1,7 @@
 // Small drawing helpers for the picture (the canvas that can also be recorded).
 
 export const INK = '#1a1840';
-export const COLORS = { good: '#16a06a', wrong: '#f0412f', go: '#ffc93c' };
+export const COLORS = { body: '#ffffff', hand: '#35e0ff', good: '#16a06a', wrong: '#f0412f', go: '#ffc93c' };
 export const FONT = '"Instrument Sans", system-ui, sans-serif';
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -99,24 +99,37 @@ export function stars(ctx, n, x, y, r, off = 'rgba(26,24,64,0.2)') {
 }
 
 const LINES = [[0, 1, 2, 3, 4], [0, 5, 6, 7, 8], [5, 9, 13, 17], [0, 17, 18, 19, 20], [9, 10, 11, 12], [13, 14, 15, 16]];
-/** What the hand tracking sees. Off unless switched on in the settings: it teaches nobody anything. */
-export function trackingLines(ctx, frame, put, width) {
+/**
+ * The skeleton the hand tracking sees, drawn over your own picture: arms and every finger joint.
+ * `put` turns a tracked point into a point on the canvas; `wrong` lists the hands to show in red.
+ */
+export function skeleton(ctx, frame, put, width, wrong = []) {
+  const b = (name) => frame.body[name] && put(frame.body[name]);
+  const parts = [{ color: COLORS.body, lines: [[b('left_shoulder'), b('right_shoulder')]], dots: [b('left_shoulder'), b('right_shoulder')] }];
+  for (const s of ['left', 'right']) {
+    const hand = frame.shown[s]?.map(put);
+    parts[0].lines.push([b(`${s}_shoulder`), b(`${s}_elbow`)], [b(`${s}_elbow`), hand?.[0] ?? b(`${s}_wrist`)]);
+    parts[0].dots.push(b(`${s}_elbow`), hand ? null : b(`${s}_wrist`));
+    if (hand) parts.push({ color: wrong.includes(s) ? COLORS.wrong : COLORS.hand, lines: LINES.map((line) => line.map((i) => hand[i])), dots: hand });
+  }
   ctx.save();
   ctx.lineCap = ctx.lineJoin = 'round';
-  const draw = (points) => {
-    if (!points.every(Boolean)) return;
-    ctx.beginPath();
-    points.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](...p));
-    ctx.stroke();
-  };
-  ctx.lineWidth = width;
-  ctx.strokeStyle = 'rgba(255,255,255,0.9)';
-  const b = (name) => frame.body[name] && put(frame.body[name]);
-  draw([b('left_shoulder'), b('right_shoulder')]);
-  for (const s of ['left', 'right']) {
-    draw([b(`${s}_shoulder`), b(`${s}_elbow`), b(`${s}_wrist`)]);
-    const hand = frame.shown[s]?.map(put);
-    if (hand) for (const line of LINES) draw(line.map((i) => hand[i]));
+  // A dark edge first, so that it can be seen on any shirt and any wall.
+  for (const edge of [true, false]) {
+    for (const { color, lines, dots } of parts) {
+      ctx.strokeStyle = ctx.fillStyle = edge ? INK : color;
+      ctx.lineWidth = edge ? width * 1.9 : width;
+      ctx.beginPath();
+      for (const line of lines) if (line.every(Boolean)) line.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](...p));
+      ctx.stroke();
+      if (!edge) ctx.fillStyle = '#fff';
+      for (const p of dots) {
+        if (!p) continue;
+        ctx.beginPath();
+        ctx.arc(p[0], p[1], width * (edge ? 1.25 : 0.8), 0, 7);
+        ctx.fill();
+      }
+    }
   }
   ctx.restore();
 }
