@@ -1,0 +1,13 @@
+The files in this folder are adapted from the MySign dataset:
+https://huggingface.co/datasets/mysigner/MySign
+
+Licence: Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
+(CC BY-NC-SA 4.0), https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+Changes made: selected signs only; FBX motion capture converted to joint positions at
+30 frames a second, turned to face the viewer and centred on the shoulders; fingertips
+estimated from the body model; stillness at both ends cut; identical copies merged and
+a recording without movement removed.
+
+You may share and adapt these files for non-commercial purposes, if you credit MySign,
+say what you changed, and use this same licence. They come without any warranty.

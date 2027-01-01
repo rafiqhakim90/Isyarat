@@ -1,0 +1,46 @@
+<!doctype html><meta charset="utf-8">
+<script type="module">
+// Runs one tracker over a folder of pictures and returns the raw landmarks and the time each took.
+import { FilesetResolver, HandLandmarker, HolisticLandmarker, PoseLandmarker } from '/vendor/mediapipe/vision_bundle.mjs';
+const files = { wasmLoaderPath: '/vendor/mediapipe/vision_wasm_internal.js', wasmBinaryPath: '/vendor/mediapipe/vision_wasm_internal.wasm' };
+const make = (T, model, delegate, more = {}) => T.createFromOptions(files, { baseOptions: { modelAssetPath: `/models/${model}.task`, delegate }, runningMode: 'VIDEO', ...more });
+const xyz = (l) => l.map((p) => [p.x, p.y, p.z, p.visibility ?? 1].map((v) => +v.toFixed(5)));
+window.run = async (kind, folder, count, delegate = 'CPU') => {
+  let detect;
+  if (kind === 'holistic') {
+    const t = await make(HolisticLandmarker, 'holistic_landmarker', delegate);
+    detect = (i, ms) => {
+      const r = t.detectForVideo(i, ms), hands = [];
+      if (r.leftHandLandmarks[0]) hands.push({ side: 'left', points: xyz(r.leftHandLandmarks[0]), world: xyz(r.leftHandWorldLandmarks[0]) });
+      if (r.rightHandLandmarks[0]) hands.push({ side: 'right', points: xyz(r.rightHandLandmarks[0]), world: xyz(r.rightHandWorldLandmarks[0]) });
+      return { pose: r.poseLandmarks[0] ? xyz(r.poseLandmarks[0]) : null, hands };
+    };
+  } else {
+    const h = await make(HandLandmarker, 'hand_landmarker', delegate, { numHands: 2 });
+    const p = await make(PoseLandmarker, kind === 'lite' ? 'pose_landmarker_lite' : 'pose_landmarker_full', delegate);
+    detect = (i, ms) => {
+      const a = h.detectForVideo(i, ms), b = p.detectForVideo(i, ms);
+      return {
+        pose: b.landmarks[0] ? xyz(b.landmarks[0]) : null,
+        hands: a.landmarks.map((l, k) => ({ side: a.handedness[k][0].categoryName.toLowerCase(), score: +a.handedness[k][0].score.toFixed(2), points: xyz(l), world: xyz(a.worldLandmarks[k]) })),
+      };
+    };
+  }
+  const images = await Promise.all(Array.from({ length: count }, async (_, i) =>
+    createImageBitmap(await (await fetch(`/person/${folder}/${String(i).padStart(3, '0')}.jpg`)).blob())));
+  const canvas = Object.assign(document.createElement('canvas'), { width: images[0].width, height: images[0].height });
+  const c = canvas.getContext('2d', { willReadFrequently: true });
+  const frames = [], times = [];
+  for (let i = -4; i < count; i++) { // the first few only warm up
+    c.drawImage(images[Math.max(0, i)], 0, 0);
+    const t = performance.now();
+    const r = detect(canvas, (i + 4) * 1000 / 30 + 1);
+    if (i < 0) continue;
+    times.push(performance.now() - t);
+    frames.push(r);
+  }
+  times.sort((a, b) => a - b);
+  return { width: canvas.width, height: canvas.height, ms: times[times.length >> 1], frames };
+};
+window.ready = true;
+</script>

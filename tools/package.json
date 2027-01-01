@@ -1,0 +1,13 @@
+{
+  "name": "isyarat-tools",
+  "private": true,
+  "type": "module",
+  "description": "Runs on a computer only. Nothing in this folder is loaded by the app.",
+  "scripts": {
+    "convert": "node convert.mjs",
+    "proof": "node proof.mjs"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  }
+}

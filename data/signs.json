@@ -1,0 +1,86 @@
+[
+ {
+  "id": "help-assist",
+  "gloss": "HELP / ASSIST",
+  "ms": "Tolong / Bantu",
+  "en": "Help / Assist",
+  "recordings": 3
+ },
+ {
+  "id": "pain-painful",
+  "gloss": "PAIN / PAINFUL",
+  "ms": "Sakit",
+  "en": "Pain / Painful",
+  "recordings": 5
+ },
+ {
+  "id": "doctor",
+  "gloss": "DOCTOR",
+  "ms": "Doktor",
+  "en": "Doctor",
+  "recordings": 4
+ },
+ {
+  "id": "water",
+  "gloss": "WATER",
+  "ms": "Air",
+  "en": "Water",
+  "recordings": 4
+ },
+ {
+  "id": "name",
+  "gloss": "NAME",
+  "ms": "Nama",
+  "en": "Name",
+  "recordings": 4
+ },
+ {
+  "id": "good",
+  "gloss": "GOOD",
+  "ms": "Baik / Bagus",
+  "en": "Good",
+  "recordings": 5
+ },
+ {
+  "id": "where",
+  "gloss": "WHERE",
+  "ms": "Di mana",
+  "en": "Where",
+  "recordings": 4
+ },
+ {
+  "id": "happy",
+  "gloss": "HAPPY",
+  "ms": "Gembira",
+  "en": "Happy",
+  "recordings": 4
+ },
+ {
+  "id": "understand",
+  "gloss": "UNDERSTAND",
+  "ms": "Faham",
+  "en": "Understand",
+  "recordings": 4
+ },
+ {
+  "id": "sleep",
+  "gloss": "SLEEP",
+  "ms": "Tidur",
+  "en": "Sleep",
+  "recordings": 5
+ },
+ {
+  "id": "tired",
+  "gloss": "TIRED",
+  "ms": "Penat",
+  "en": "Tired",
+  "recordings": 4
+ },
+ {
+  "id": "rain",
+  "gloss": "RAIN",
+  "ms": "Hujan",
+  "en": "Rain",
+  "recordings": 5
+ }
+]

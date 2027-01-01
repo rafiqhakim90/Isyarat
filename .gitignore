@@ -1,0 +1,6 @@
+# Motion capture originals must never be shipped or committed
+*.fbx
+tools/.cache/
+node_modules/
+.DS_Store
+test/browser/out/

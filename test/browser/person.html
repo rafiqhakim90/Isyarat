@@ -1,0 +1,78 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000">
+<script type="importmap">{"imports":{"three":"/tools/node_modules/three/build/three.module.js","three/addons/":"/tools/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Draws the dataset's body model as a person in front of a webcam. Testing only.
+import * as THREE from 'three';
+import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+console.warn = () => {};
+window.load = async (url, { width = 640, height = 480, distance = 135, fov = 52, skin = 0xc68863, shirt = 0x2f4a6b, lift = 4 } = {}) => {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setSize(width, height, false);
+  renderer.shadowMap.enabled = true;
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xb9b3a6);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.MeshStandardMaterial({ color: 0xbdb5a5 }));
+  wall.position.set(0, 100, -70); wall.receiveShadow = true; scene.add(wall);
+  const shelf = new THREE.Mesh(new THREE.BoxGeometry(60, 180, 20), new THREE.MeshStandardMaterial({ color: 0x6b4a33 }));
+  shelf.position.set(-110, 90, -55); scene.add(shelf);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7a6a, 1.6));
+  const sun = new THREE.DirectionalLight(0xfff1dd, 2.4);
+  sun.position.set(90, 260, 190); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, { left: -120, right: 120, top: 120, bottom: -120, far: 600 });
+  scene.add(sun);
+
+  const model = await new FBXLoader().loadAsync(url);
+  let mesh; const bones = {};
+  model.traverse((n) => { if (n.isSkinnedMesh) mesh = n; if (n.isBone) bones[n.name] = n; });
+  const { position, skinIndex, skinWeight } = mesh.geometry.attributes;
+  const colors = new Float32Array(position.count * 3);
+  const names = mesh.skeleton.bones.map((b) => b.name);
+  const at = Object.fromEntries(names.map((n, i) => [n, new THREE.Vector3().setFromMatrixPosition(mesh.skeleton.boneInverses[i].clone().invert())]));
+  const v = new THREE.Vector3(), c = new THREE.Color();
+  const upAxis = at.head.clone().sub(at.pelvis).normalize();
+  const faceAxis = at.left_eye_smplhf.clone().add(at.right_eye_smplhf).multiplyScalar(0.5).sub(at.head);
+  const eyes = at.left_eye_smplhf.clone().add(at.right_eye_smplhf).multiplyScalar(0.5);
+  faceAxis.addScaledVector(upAxis, -faceAxis.dot(upAxis)); const eyeDepth = faceAxis.length(); faceAxis.normalize();
+  const unit = at.left_shoulder.distanceTo(at.right_shoulder) / 37; // one centimetre
+  for (let i = 0; i < position.count; i++) {
+    let most = 0;
+    for (let k = 1; k < 4; k++) if (skinWeight.getComponent(i, k) > skinWeight.getComponent(i, most)) most = k;
+    const bone = names[skinIndex.getComponent(i, most)];
+    v.fromBufferAttribute(position, i).applyMatrix4(mesh.bindMatrix);
+    const isHead = /head|jaw|eye|neck/.test(bone);
+    c.set(isHead || /wrist|thumb|index|middle|ring|pinky|elbow/.test(bone) ? skin : /hip|knee|ankle|foot|pelvis/.test(bone) ? 0x2a2a30 : shirt);
+    if (isHead) {
+      const r = v.clone().sub(eyes), high = r.dot(upAxis) / unit, front = v.clone().sub(at.head).dot(faceAxis) / unit;
+      if (high > 6 || (high > -6 && front < eyeDepth / unit - 7)) c.set(0x17110e); // hair
+      const side = Math.min(v.distanceTo(at.left_eye_smplhf), v.distanceTo(at.right_eye_smplhf)) / unit;
+      if (/eye/.test(bone)) c.set(front > eyeDepth / unit + 0.9 ? 0x1a100a : 0xf4f0ea);
+      else if (high > 1.6 && high < 2.9 && side < 3.9 && front > 0) c.set(0x1d1410); // brows
+      const mouth = Math.abs(high + 6.6);
+      if (mouth < 0.7 && Math.abs(v.clone().sub(eyes).dot(new THREE.Vector3().crossVectors(upAxis, faceAxis))) / unit < 2.6 && front > 0) c.set(0x8f3f3a);
+    }
+    c.toArray(colors, i * 3);
+  }
+  mesh.geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  mesh.material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 });
+  mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
+  scene.add(model);
+
+  const clip = model.animations[0], mixer = new THREE.AnimationMixer(model), action = mixer.clipAction(clip);
+  action.setLoop(THREE.LoopOnce); action.clampWhenFinished = true; action.play();
+  const start = Math.min(...clip.tracks.map((t) => t.times[0]));
+  const place = (t) => { mixer.setTime(Math.min(clip.duration - 1e-3, start + t)); model.updateMatrixWorld(true); };
+  place(clip.duration / 2);
+  const w = (n) => bones[n].getWorldPosition(new THREE.Vector3());
+  const L = w('left_shoulder'), R = w('right_shoulder'), mid = L.clone().add(R).multiplyScalar(0.5);
+  const yaw = Math.atan2(-(L.z - R.z), L.x - R.x);
+  const camera = new THREE.PerspectiveCamera(fov, width / height, 5, 2000);
+  const facing = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
+  camera.position.copy(mid).addScaledVector(facing, distance).add(new THREE.Vector3(0, lift, 0));
+  camera.lookAt(mid.clone().add(new THREE.Vector3(0, lift - 12, 0)));
+  window.renderer = renderer;
+  window.shot = (t) => { place(t); renderer.render(scene, camera); return renderer.domElement.toDataURL('image/jpeg', 0.9).split(',')[1]; };
+  document.body.replaceChildren(renderer.domElement);
+  return clip.duration - start;
+};
+window.ready = true;
+</script>

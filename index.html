@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- The promise on the start screen, enforced: the page may only talk to its own address. (MediaPipe
+     would otherwise send usage statistics to Google.) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; connect-src 'self' blob:; img-src 'self' blob: data:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:">
+<title>ISYARAT</title>
+<meta name="description" content="Berlatih Bahasa Isyarat Malaysia (BIM) di depan kamera. Practise Malaysian Sign Language in front of your camera.">
+<meta name="theme-color" content="#090b14">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23090b14'/><g fill='none' stroke-width='2.2' stroke-linecap='round'><path d='M16 26 9 17 8 10M16 26 13 14 12.5 6M16 26 17.5 14 18 6' stroke='%2354d6ff'/><path d='M16 26 22 16 23.5 9M16 26 7 22 4 18' stroke='%23ffb24d'/></g></svg>">
+<link rel="preload" href="vendor/font/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="start">
+<video id="camera" playsinline muted></video>
+
+<header id="bar">
+  <button id="back" class="icon" data-label="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <p id="title"></p>
+  <button id="lang" class="chip" lang="en">English</button>
+  <button id="open-about" class="chip" data-t="about"></button>
+</header>
+
+<div id="stage-box"><canvas id="stage"></canvas><p id="hint" role="status"></p></div>
+
+<main id="start">
+  <p class="badge" data-review data-t="notReviewed"></p>
+  <h1>ISYARAT</h1>
+  <p class="lead" data-t="tagline"></p>
+  <button id="begin" class="primary" data-t="start"></button>
+  <p class="privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM9 11V7.500a3 3 0 0 1 6 0V11"/></svg><span data-t="privacy"></span></p>
+  <p class="soft" data-t="practiceOnly"></p>
+  <ul class="soft" data-points></ul>
+</main>
+
+<main id="list">
+  <h2 data-t="pick"></h2>
+  <div id="signs"></div>
+  <button id="open-quiz"><span><strong data-t="quiz"></strong><span data-t="quizAbout"></span></span><em id="quiz-best"></em></button>
+  <p class="badge" data-review data-t="notReviewed"></p>
+</main>
+
+<section id="panel" aria-live="polite">
+  <div id="stars" class="stars" role="img"></div>
+  <h2 id="verdict"></h2>
+  <p id="verdict-note" class="soft"></p>
+  <ol id="tips"></ol>
+  <p id="legend"><span class="you" data-t="you"></span><span class="signer" data-t="signer"></span></p>
+  <p class="badge" data-review data-t="notReviewed"></p>
+</section>
+
+<section id="controls">
+  <div class="row">
+    <button id="replay" class="tool"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.3-5.200M5 4v4h4"/></svg><span data-t="replay"></span></button>
+    <button id="pause" class="tool"><svg viewBox="0 0 24 24"><path class="when-on" d="M9 6v12M15 6v12"/><path class="when-off" d="M8 5l11 7-11 7z"/></svg><span></span></button>
+    <div class="group" id="speeds" role="group" data-label="speed"></div>
+  </div>
+  <div class="row">
+    <div class="group" id="views" role="group"></div>
+    <button id="take" class="tool"><span></span></button>
+  </div>
+  <p class="soft links"><a href="https://www.bimsignbank.org" target="_blank" rel="noopener" data-t="bank"></a><span class="badge" data-review data-t="notReviewed"></span></p>
+</section>
+
+<nav id="dock"></nav>
+
+<dialog id="about" aria-labelledby="about-title">
+  <h2 id="about-title" data-t="aboutTitle"></h2>
+  <p class="badge" data-review data-t="notReviewed"></p>
+  <p data-t="practiceOnly"></p>
+  <ul data-points></ul>
+  <p><a href="https://www.bimsignbank.org" target="_blank" rel="noopener" data-t="bank"></a></p>
+  <h3 data-t="settings"></h3>
+  <label class="setting"><span data-t="leftHanded"></span><input type="checkbox" id="left-handed"></label>
+  <button id="reset" class="plain" data-t="reset"></button>
+  <h3 data-t="credits"></h3>
+  <p class="soft" data-t="creditText"></p>
+  <p class="soft"><a href="https://huggingface.co/datasets/mysigner/MySign" target="_blank" rel="noopener" data-t="dataset"></a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener"><span data-t="licence"></span> CC BY-NC-SA 4.0</a></p>
+  <p class="soft" data-t="creditVocabulary"></p>
+  <p class="soft" data-t="creditTracking"></p>
+  <p class="soft" id="engine"></p>
+  <form method="dialog"><button class="primary" data-t="close"></button></form>
+</dialog>
+
+<dialog id="result" aria-labelledby="clip-title">
+  <h2 id="clip-title" data-t="clipTitle"></h2>
+  <video id="clip" controls playsinline loop muted autoplay></video>
+  <p class="soft" data-t="clipNote"></p>
+  <div class="row">
+    <a id="save" class="primary" data-t="save"></a>
+    <button id="share" class="plain" data-t="share"></button>
+    <form method="dialog"><button class="plain" data-t="close"></button></form>
+  </div>
+</dialog>
+
+<noscript>Aplikasi ini perlukan JavaScript. This app needs JavaScript.</noscript>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
