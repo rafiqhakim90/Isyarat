@@ -100,17 +100,17 @@ export function stars(ctx, n, x, y, r, off = 'rgba(26,24,64,0.2)') {
 
 const LINES = [[0, 1, 2, 3, 4], [0, 5, 6, 7, 8], [5, 9, 13, 17], [0, 17, 18, 19, 20], [9, 10, 11, 12], [13, 14, 15, 16]];
 /**
- * The skeleton the hand tracking sees, drawn over your own picture: arms and every finger joint.
- * `put` turns a tracked point into a point on the canvas; `wrong` lists the hands to show in red.
+ * Arms and every finger joint, drawn over a person. `frame`: { body, shown: { left, right } }.
+ * `put` turns a point of the frame into a point on the canvas; `colors` may give a hand its own colour.
  */
-export function skeleton(ctx, frame, put, width, wrong = []) {
+export function skeleton(ctx, frame, put, width, colors = {}) {
   const b = (name) => frame.body[name] && put(frame.body[name]);
   const parts = [{ color: COLORS.body, lines: [[b('left_shoulder'), b('right_shoulder')]], dots: [b('left_shoulder'), b('right_shoulder')] }];
   for (const s of ['left', 'right']) {
     const hand = frame.shown[s]?.map(put);
     parts[0].lines.push([b(`${s}_shoulder`), b(`${s}_elbow`)], [b(`${s}_elbow`), hand?.[0] ?? b(`${s}_wrist`)]);
     parts[0].dots.push(b(`${s}_elbow`), hand ? null : b(`${s}_wrist`));
-    if (hand) parts.push({ color: wrong.includes(s) ? COLORS.wrong : COLORS.hand, lines: LINES.map((line) => line.map((i) => hand[i])), dots: hand });
+    if (hand) parts.push({ color: colors[s] ?? COLORS.hand, lines: LINES.map((line) => line.map((i) => hand[i])), dots: hand });
   }
   ctx.save();
   ctx.lineCap = ctx.lineJoin = 'round';

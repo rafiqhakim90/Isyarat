@@ -18,6 +18,8 @@ export const median = (list) => {
 const FOCAL = 0.78; // typical front camera: focal length / longer side of the picture
 const EYES = 0.62; // eye height above the shoulders, in shoulder widths, on the capture body
 export const UP = -1.2; // a hand below this (shoulder widths under the shoulders) hangs at rest
+/** The camera puts the shoulders this much (shoulder widths, about 3 cm) above the joints in the recordings. */
+export const SHOULDER_LIFT = 0.08;
 const BRIDGE_MS = 300; // a hand lost for less than this is filled in
 const PALM = [0, 5, 9, 17]; // wrist and three knuckles
 export const FINGERS = ['thumb', 'index', 'middle', 'ring', 'pinky'];
@@ -84,7 +86,8 @@ export function measure(frames, view = null) {
   const seen = frames.filter((f) => f.body.left_shoulder && f.body.right_shoulder);
   if (!seen.length) return { frames: [], width: NaN, up: 1 };
   const width = median(seen.map((f) => Math.hypot(f.body.left_shoulder[0] - f.body.right_shoulder[0], f.body.left_shoulder[1] - f.body.right_shoulder[1])));
-  const middle = (f) => f.body.left_shoulder.map((v, k) => (v + f.body.right_shoulder[k]) / 2);
+  const lift = view ? 0 : SHOULDER_LIFT * width; // no view: camera frames
+  const middle = (f) => f.body.left_shoulder.map((v, k) => (v + f.body.right_shoulder[k]) / 2 - (k === 1 ? lift : 0));
   const project = (p, o) => toPicture(p, o, width, view);
   const eyes = median(seen.filter((f) => f.body.left_eye_smplhf).map((f) => {
     const o = middle(f);

@@ -530,11 +530,11 @@ function loop(now) {
   const full = { x: 0, y: 0, w: canvas.width, h: canvas.height };
   player.tick(now);
   if (lesson.step.kind === 'pick') return drawTiles(now);
-  if (!isCamera()) player.draw(ctx, full, sign.color);
+  if (!isCamera()) player.draw(ctx, full, sign.color, bones());
   else {
     if (!shown && session.tick(now)) rate();
     if (replay) drawResult(now, full);
-    else if (shown) player.draw(ctx, full, sign.color);
+    else if (shown) player.draw(ctx, full, sign.color, bones());
     else drawCamera(now, full);
   }
   if (stopRecording) credit(full);
@@ -545,6 +545,9 @@ function size(node, limit = 2) {
   if (node.width !== w || node.height !== h) { node.width = w; node.height = h; }
   return { x: 0, y: 0, w, h };
 }
+
+/** The skeleton over the signer, if it is switched on. */
+const bones = () => (progress.settings.skeleton ? {} : null);
 
 function drawTiles(now) {
   document.querySelectorAll('.answers canvas').forEach((node, i) => {
@@ -585,7 +588,7 @@ function drawCamera(now, { w, h }) {
   if (showSigner) {
     const side = Math.min(w * 0.34, h * 0.36), pad = unit * 0.03;
     const box = wide ? { x: 0, y: 0, w: w * 0.44, h } : { x: pad, y: pad, w: side, h: side * 1.05 };
-    if (wide) player.draw(ctx, box, sign.color);
+    if (wide) player.draw(ctx, box, sign.color, bones());
     else {
       ctx.save();
       ctx.beginPath();
@@ -594,7 +597,7 @@ function drawCamera(now, { w, h }) {
       ctx.strokeStyle = '#fff';
       ctx.stroke();
       ctx.clip();
-      player.draw(ctx, box, sign.color);
+      player.draw(ctx, box, sign.color, bones());
       ctx.restore();
     }
   }

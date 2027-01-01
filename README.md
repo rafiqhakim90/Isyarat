@@ -60,10 +60,10 @@ Nineteen signs have `"camera": false`, because the recordings show that the scor
 | Test | Result |
 | --- | --- |
 | The 41 camera signs, motion capture against motion capture, with the app's rules | refuses 8.0% of right signs, accepts 1.1% of wrong ones |
-| The same through a pretend camera (`npm test`) | 159 of 173 right signs get 2 or 3 stars; 12 of 1640 wrong ones do |
+| The same through a pretend camera (`npm test`) | 156 of 173 right signs get 2 or 3 stars; 14 of 1640 wrong ones do |
 | Which of the 41 signs is closest? | right 81% of the time; guessing gives 2% |
 | The same for all 60 signs | right 62% of the time, which is why 19 are not judged |
-| The app's real hand tracking on computer-drawn signers, 77 recordings, each **unknown** to the app | 60 get 2 or 3 stars for the right sign (78%); 75 of 3080 wrong signs do (2.4%) |
+| The app's real hand tracking on computer-drawn signers, 77 recordings, each **unknown** to the app | 65 get 2 or 3 stars for the right sign (84%); 65 of 3080 wrong signs do (2.1%) |
 | The same 77, when the app knows that recording (a learner who copies it exactly) | 77 of 77 |
 
 Read these with care. The 41 signs were picked **because** they pass this test, so the numbers flatter the app. The tracking tests use a rendered body, **not real people**. No real learner or BIM signer has tested it yet.
@@ -78,9 +78,11 @@ Read these with care. The 41 signs were picked **because** they pass this test, 
 
 All rules and limits are at the top of `src/scoring.js`. Other signs are compared too: if one fits clearly better, the app says so. Movements are lined up in time, so speed hardly matters, and compared with **every** recording of the sign; the closest counts. Used: palm position relative to the shoulders, finger bend, thumb, palm direction, pointing direction, movement. The mirrored version is tried too, for left-handers. Depth is never used for tips, because one camera cannot measure it. If a hand could not be seen for too long, there is no rating and the app says which hand.
 
-**The 3D signer** (`src/figure.js`, `src/stage.js`) is built in code around the recorded joints, with no model files. Joints are where the recording has them; clothes, hair and face are made up. The signer is a figure, never a skeleton. The skeleton the tracking sees is drawn over the **learner's own** camera picture, live and in the comparison afterwards; it can be switched off in the settings under the "i" button.
+**The 3D signer** (`src/figure.js`, `src/stage.js`) is built in code around the recorded joints, with no model files. Joints are where the recording has them; clothes, hair and face are made up. The same skeleton is drawn over the signer and over the learner's own camera picture, live and in the comparison afterwards, so that the two can be compared joint by joint; it can be switched off in the settings under the "i" button.
 
 **Hand tracking:** MediaPipe Hand + Pose (lite) was chosen over Holistic. On the rendered signers it recognised 47 of 52 recordings, against 44 for Holistic, and it was faster. At start the app times GPU and CPU on the device and keeps the faster one.
+
+The model's own 3D hand is often turned the wrong way when two hands are close (NAME), so `src/tracker.js` takes width and height from the picture and only the depth from the model. Cameras also place the shoulders about 3 cm higher than the recordings do, which `SHOULDER_LIFT` in `src/features.js` corrects.
 
 **Usage statistics blocked:** the MediaPipe library tries to send usage statistics (not video) to Google. The `Content-Security-Policy` line in `index.html` stops it, so a red "blocked" message in the browser console is expected.
 

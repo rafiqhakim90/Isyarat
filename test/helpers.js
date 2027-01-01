@@ -55,7 +55,8 @@ export function perform(frames, { edit, mirror = false, stretch = 1, lose, hide,
     const hands = [];
     for (const side of ['left', 'right']) {
       const mine = swap(side), odd = mine === 'left' ? 0 : 1;
-      put(11 + odd, f.body[`${side}_shoulder`]);
+      const shoulder = f.body[`${side}_shoulder`]; // the camera sees shoulders a little higher, see SHOULDER_LIFT
+      put(11 + odd, [shoulder[0], shoulder[1] + 0.08 * 360, shoulder[2]]);
       put(13 + odd, f.body[`${side}_elbow`]);
       put(23 + odd, f.body[`${side}_hip`]);
       put(odd ? 5 : 2, f.body[`${side}_eye_smplhf`]);
@@ -65,7 +66,7 @@ export function perform(frames, { edit, mirror = false, stretch = 1, lose, hide,
         if (hide?.(u, side)) pose[15 + odd] = { x: 0.5, y: 1.3, z: 0, visibility: 0.9 };
         continue;
       }
-      const picture = points.map((p) => { const q = see(p); return { x: q.x + shake(0.003), y: q.y + shake(0.003), z: 0 }; });
+      const picture = points.map((p) => { const q = see(p); return { x: q.x + shake(0.003), y: q.y + shake(0.003), z: -p[2] * scale * focal / distance / W + shake(0.01) }; });
       if (picture.every((p) => p.x < 0 || p.x > 1 || p.y < 0 || p.y > 1)) continue;
       hands.push({
         side: mislabel ? swap(mine === 'left' ? 'right' : 'left') : mine,

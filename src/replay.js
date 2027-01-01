@@ -31,25 +31,29 @@ export class Replay {
     wall(ctx, box, color);
     const you = { x: left, y: box.y, w: side - gap, h: box.h }, them = { x: left + side + gap, y: box.y, w: side - gap, h: box.h };
     this.player.hold(theirs.source.t);
-    this.#signer(ctx, them);
+    this.#signer(ctx, them, lines);
     this.#learner(ctx, you, mine, theirs, lines);
     const size = Math.max(13, Math.min(box.h * 0.05, side * 0.085));
     label(ctx, words.you, you.x + you.w / 2, you.y + size * 1.3, size);
     label(ctx, words.signer, them.x + them.w / 2, them.y + size * 1.3, size);
   }
 
-  #signer(ctx, box) {
+  #signer(ctx, box, lines) {
     ctx.save();
     ctx.beginPath();
     ctx.rect(box.x, box.y, box.w, box.h);
     ctx.clip();
-    this.player.draw(ctx, box);
+    this.player.draw(ctx, box, null, lines && this.#paint(this.#sides(), COLORS.good));
     const pose = this.player.pose();
     for (const s of this.#sides()) {
       const p = pose.hands[s], palm = this.player.place(p[9], box), wrist = this.player.place(p[0], box);
       ring(ctx, palm, Math.max(box.w * 0.1, 1.7 * Math.hypot(palm[0] - wrist[0], palm[1] - wrist[1])), COLORS.good, box.w * 0.013);
     }
     ctx.restore();
+  }
+
+  #paint(sides, color) {
+    return Object.fromEntries(sides.map((s) => [s, color]));
   }
 
   /** The signer's hands that a tip is about. */
@@ -85,7 +89,7 @@ export class Replay {
     ctx.clip();
     const width = mine.width ?? (l && r ? Math.hypot(l[0] - r[0], l[1] - r[1]) : w / 4);
     const ownSide = (s) => (this.result.mirrored ? (s === 'left' ? 'right' : 'left') : s);
-    if (lines) skeleton(ctx, frame, put, Math.max(2, box.w * 0.009), this.#sides().map(ownSide));
+    if (lines) skeleton(ctx, frame, put, Math.max(2, box.w * 0.009), this.#paint(this.#sides().map(ownSide), COLORS.wrong));
     for (const s of this.#sides()) {
       const own = ownSide(s);
       const at = frame.hands[own]?.picture[9] ?? frame.body[`${own}_wrist`];

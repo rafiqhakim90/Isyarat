@@ -1,6 +1,6 @@
 // Plays one recording as a person who can be slowed down, stopped and turned around.
 
-import { calm, wall } from './paint.js';
+import { calm, skeleton, wall } from './paint.js';
 import { drawFigure } from './stage.js';
 
 const PAUSE = 800; // ms of stillness before the sign starts again
@@ -85,10 +85,22 @@ export class Player {
     };
   }
 
-  /** Draws into the box { x, y, w, h }, on a wall of this colour if one is given. */
-  draw(ctx, box, color = null) {
+  /**
+   * Draws into the box { x, y, w, h }, on a wall of this colour if one is given.
+   * `lines`: draw the skeleton over the signer too, { left, right } with a colour for a hand, or null.
+   */
+  draw(ctx, box, color = null, lines = null) {
     if (color) wall(ctx, box, color);
-    if (this.frames.length) drawFigure(ctx, box, this.pose(), this.#camera(box), this.person);
+    if (!this.frames.length) return;
+    const pose = this.pose();
+    drawFigure(ctx, box, pose, this.#camera(box), this.person);
+    if (!lines) return;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(box.x, box.y, box.w, box.h);
+    ctx.clip();
+    skeleton(ctx, { body: pose.body, shown: pose.hands }, (p) => this.place(p, box), Math.max(2, Math.min(box.w, box.h) * 0.008), lines);
+    ctx.restore();
   }
 
   /** Where a point of the current pose is in the picture. */

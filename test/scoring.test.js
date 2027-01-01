@@ -29,7 +29,7 @@ test('wrong hand height: says to lower it', () => {
 });
 
 test('wrong side: too far out', () => {
-  const r = rate(perform(SIGNS.water.takes[0], { edit: move(-190, 0, 'right') }), SIGNS.water);
+  const r = rate(perform(SIGNS.water.takes[0], { edit: move(-150, 0, 'right') }), SIGNS.water);
   assert.ok(kinds(r).includes('inwards'), kinds(r).join());
 });
 
