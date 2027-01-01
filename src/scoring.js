@@ -21,6 +21,7 @@ export const RULES = {
   // ---- Stars: the average difference along the whole sign ----
   stars: { three: 0.27, two: 0.34 }, // at or under `three`: 3 stars, at or under `two`: 2, else 1
   rival: 0.88, // one star if another sign fits this much better (times the distance)
+  nearRival: 1.25, // the quick look may be this far over before a sign is left out
   leftHanded: 0.92, // read as left-handed only if that fits this much better (times the distance)
 
   // ---- When to say "I could not see" instead of giving a rating ----
@@ -48,7 +49,7 @@ export const RULES = {
   sameVersion: 1.3, // recordings this close to the best one count as the same version of the sign
 };
 
-const gap = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
+const gap = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); // in the picture
 const turn = (a, b) => Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))) * 180 / Math.PI;
 const cap = (v) => Math.min(1, v);
 const SIDES = ['left', 'right'];
@@ -77,7 +78,9 @@ function handCost(a, b) {
   if (!a?.up && !b?.up) return 0;
   if (!raised(a) || !raised(b)) return RULES.missingHand;
   const parts = compareHands(a, b);
-  return Object.entries(RULES.weight).reduce((s, [k, w]) => s + w * parts[k], 0);
+  let sum = 0;
+  for (const k in RULES.weight) sum += RULES.weight[k] * parts[k];
+  return sum;
 }
 
 const share = (list, test) => (list.length ? list.filter(test).length / list.length : 0);
@@ -170,17 +173,37 @@ export function judge(frames, sign, { rivals = [], view = RULES.view } = {}) {
 
   const alike = results.filter((r) => r.distance <= RULES.sameVersion * distance);
   const tips = findTips(mine, alike).map((tip) => ({ ...tip, hand: tip.side && yours(tip.side) }));
-  let rival = null;
-  for (const r of rivals) {
-    const d = Math.min(...look(r.takes, mine, mirrored ? mirrorView : view).map((x) => x.distance));
-    if (d < RULES.rival * distance && (!rival || d < rival.distance)) rival = { id: r.id, distance: d };
-  }
+  // A missing hand is the more useful thing to say, whatever the rest looks like.
+  const rival = tips[0]?.kind === 'useHand' ? null
+    : closestRival(rivals, [[plain, view], [flipped, mirrorView]], RULES.rival * distance);
 
   let stars = distance <= RULES.stars.three ? 3 : distance <= RULES.stars.two ? 2 : 1;
   if (stars === 3 && tips.some((t) => t.kind !== 'slow' && t.kind !== 'fast')) stars = 2;
   if (stars > 1 && tips.some((t) => t.kind === 'useHand' || t.strength > 2.5)) stars = 1;
   if (rival) stars = 1;
   return { ...base, status: 'ok', stars, rival: rival?.id ?? null, tips: rival ? [] : tips.slice(0, RULES.maxTips) };
+}
+
+/**
+ * The other sign that fits best and under `limit`, or null. Tried with either hand leading, because
+ * a wrong sign can look left-handed next to the right one. A quick look at every second moment
+ * comes first, and only what comes near is compared in full, which keeps old phones fast.
+ */
+function closestRival(rivals, ways, limit) {
+  const thin = (list) => list.filter((_, i) => i % 2 === 0);
+  let best = null;
+  for (const [mine, view] of ways) {
+    const few = thin(mine);
+    for (const r of rivals) {
+      for (const take of r.takes) {
+        const theirs = active(measure(take, view));
+        if (compare(few, thin(theirs)).distance > RULES.nearRival * limit) continue;
+        const { distance } = compare(mine, theirs);
+        if (distance < Math.min(limit, best?.distance ?? Infinity)) best = { id: r.id, distance };
+      }
+    }
+  }
+  return best;
 }
 
 /** What to fix, most serious first. Only what differs from EVERY recording of the same version. */
@@ -309,7 +332,7 @@ function tempo(frames) {
 }
 
 // What is at the height of the palm, in shoulder widths above the shoulders (eyes are at 0.62).
-function zone(y) {
+export function zone(y) {
   if (y > 0.74) return 'forehead';
   if (y > 0.52) return 'eyes';
   if (y > 0.4) return 'mouth';

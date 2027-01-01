@@ -1,79 +1,95 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- The promise on the start screen, enforced: the page may only talk to its own address. (MediaPipe
      would otherwise send usage statistics to Google.) -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; connect-src 'self' blob:; img-src 'self' blob: data:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:">
-<title>ISYARAT</title>
-<meta name="description" content="Berlatih Bahasa Isyarat Malaysia (BIM) di depan kamera. Practise Malaysian Sign Language in front of your camera.">
-<meta name="theme-color" content="#090b14">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23090b14'/><g fill='none' stroke-width='2.2' stroke-linecap='round'><path d='M16 26 9 17 8 10M16 26 13 14 12.5 6M16 26 17.5 14 18 6' stroke='%2354d6ff'/><path d='M16 26 22 16 23.5 9M16 26 7 22 4 18' stroke='%23ffb24d'/></g></svg>">
-<link rel="preload" href="vendor/font/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<title>ISYARAT: learn Malaysian Sign Language</title>
+<meta name="description" content="Learn Malaysian Sign Language (BIM) a few signs a day, in front of your camera. Belajar Bahasa Isyarat Malaysia (BIM) di depan kamera.">
+<meta name="theme-color" content="#ffffff">
 <link rel="stylesheet" href="style.css">
+<link rel="preload" href="vendor/font/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 </head>
-<body data-screen="start">
-<video id="camera" playsinline muted></video>
+<body data-screen="welcome">
+<svg hidden>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.800l2.800 5.900 6.400.8-4.700 4.400 1.200 6.400L12 17.100l-5.700 3.200 1.200-6.400L2.800 9.500l6.400-.8z"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12.500 2c.6 3.800 5.900 6.100 5.900 11.700A6.300 6.300 0 0 1 12 20.500a6.300 6.300 0 0 1-6.400-6.500c0-2.700 1.500-4.500 2.800-5.900.2 1.700.9 2.700 1.900 3.100C9.900 7.800 10.600 4.300 12.500 2z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path class="line" d="M5 12.500l4.700 4.700L19 7.500"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M6.500 11h11v8.500h-11z"/><path class="line" d="M8.800 11V8a3.200 3.200 0 0 1 6.400 0v3"/></symbol>
+  <symbol id="i-loop" viewBox="0 0 24 24"><path class="line" d="M5.500 12a6.700 6.700 0 1 0 2.200-5M5 4.500v3.700h3.700"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path class="line" d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" class="line"/><path class="line" d="M12 11v5.500M12 7.500v.1"/></symbol>
+  <symbol id="i-path" viewBox="0 0 24 24"><path class="line" d="M6 19h9a3.500 3.500 0 0 0 0-7H9a3.500 3.500 0 0 1 0-7h9"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3.500 7.500h11v9h-11zM16 10.500l4.500-3v9l-4.500-3z"/></symbol>
+</svg>
+<video id="camera" playsinline muted aria-hidden="true"></video>
 
-<header id="bar">
-  <button id="back" class="icon" data-label="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-  <p id="title"></p>
-  <button id="lang" class="chip" lang="en">English</button>
-  <button id="open-about" class="chip" data-t="about"></button>
+<header id="top">
+  <strong class="logo">ISYARAT</strong>
+  <span class="stat" id="stat-streak"><svg><use href="#i-flame"/></svg><b></b></span>
+  <span class="stat" id="stat-points"><svg><use href="#i-star"/></svg><b></b></span>
+  <span class="langs" role="group" aria-label="Language / Bahasa"></span>
+  <button class="icon open-about" data-label="about"><svg><use href="#i-more"/></svg></button>
 </header>
 
-<div id="stage-box"><canvas id="stage"></canvas><p id="hint" role="status"></p></div>
-
-<main id="start">
-  <p class="badge" data-review data-t="notReviewed"></p>
-  <h1>ISYARAT</h1>
-  <p class="lead" data-t="tagline"></p>
-  <button id="begin" class="primary" data-t="start"></button>
-  <p class="privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM9 11V7.500a3 3 0 0 1 6 0V11"/></svg><span data-t="privacy"></span></p>
-  <p class="soft" data-t="practiceOnly"></p>
-  <ul class="soft" data-points></ul>
+<main id="welcome">
+  <div class="hero"><canvas id="hero" aria-hidden="true"></canvas></div>
+  <div class="words">
+    <h1>ISYARAT</h1>
+    <p class="lead" data-t="tagline"></p>
+    <ol id="how"></ol>
+    <button id="begin" class="primary" data-t="start"></button>
+    <p class="privacy"><svg><use href="#i-lock"/></svg><span data-t="privacy"></span></p>
+    <ul class="soft" data-points></ul>
+    <p class="soft" data-t="practiceOnly"></p>
+    <p class="badge" data-review data-t="notReviewed"></p>
+  </div>
 </main>
 
-<main id="list">
-  <h2 data-t="pick"></h2>
-  <div id="signs"></div>
-  <button id="open-quiz"><span><strong data-t="quiz"></strong><span data-t="quizAbout"></span></span><em id="quiz-best"></em></button>
+<main id="home">
+  <button id="review"><svg><use href="#i-loop"/></svg><span><strong data-t="review"></strong><span id="review-due"></span></span><em data-t="reviewGo"></em></button>
+  <div id="path"></div>
   <p class="badge" data-review data-t="notReviewed"></p>
 </main>
 
-<section id="panel" aria-live="polite">
-  <div id="stars" class="stars" role="img"></div>
-  <h2 id="verdict"></h2>
-  <p id="verdict-note" class="soft"></p>
-  <ol id="tips"></ol>
-  <p id="legend"><span class="you" data-t="you"></span><span class="signer" data-t="signer"></span></p>
-  <p class="badge" data-review data-t="notReviewed"></p>
-</section>
+<main id="signs"></main>
 
-<section id="controls">
-  <div class="row">
-    <button id="replay" class="tool"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.3-5.200M5 4v4h4"/></svg><span data-t="replay"></span></button>
-    <button id="pause" class="tool"><svg viewBox="0 0 24 24"><path class="when-on" d="M9 6v12M15 6v12"/><path class="when-off" d="M8 5l11 7-11 7z"/></svg><span></span></button>
-    <div class="group" id="speeds" role="group" data-label="speed"></div>
-  </div>
-  <div class="row">
-    <div class="group" id="views" role="group"></div>
-    <button id="take" class="tool"><span></span></button>
-  </div>
-  <p class="soft links"><a href="https://www.bimsignbank.org" target="_blank" rel="noopener" data-t="bank"></a><span class="badge" data-review data-t="notReviewed"></span></p>
-</section>
+<nav id="tabs">
+  <button data-go="home"><svg><use href="#i-path"/></svg><span data-t="learn"></span></button>
+  <button data-go="signs"><svg><use href="#i-grid"/></svg><span data-t="signs"></span></button>
+</nav>
 
-<nav id="dock"></nav>
+<main id="play">
+  <div id="play-top">
+    <button id="quit" class="icon" data-label="quit"><svg><use href="#i-close"/></svg></button>
+    <div id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+    <button id="record" hidden><i></i><span></span></button>
+  </div>
+  <div id="ask"><p></p><h2></h2></div>
+  <div id="stage-box"><canvas id="stage"></canvas><p id="hint" role="status"></p><p id="facts"></p></div>
+  <div id="extra"></div>
+  <section id="feedback" aria-live="polite"></section>
+  <div id="dock"></div>
+</main>
+
+<main id="done"><div></div></main>
 
 <dialog id="about" aria-labelledby="about-title">
   <h2 id="about-title" data-t="aboutTitle"></h2>
   <p class="badge" data-review data-t="notReviewed"></p>
   <p data-t="practiceOnly"></p>
   <ul data-points></ul>
+  <h3 data-t="missingTitle"></h3>
+  <p data-t="missing"></p>
   <p><a href="https://www.bimsignbank.org" target="_blank" rel="noopener" data-t="bank"></a></p>
   <h3 data-t="settings"></h3>
-  <label class="setting"><span data-t="leftHanded"></span><input type="checkbox" id="left-handed"></label>
+  <p class="langs" role="group" aria-label="Language / Bahasa"></p>
+  <label class="setting"><span data-t="leftHanded"></span><input type="checkbox" data-setting="leftHanded"></label>
+  <label class="setting"><span data-t="lines"></span><input type="checkbox" data-setting="lines"></label>
   <button id="reset" class="plain" data-t="reset"></button>
   <h3 data-t="credits"></h3>
   <p class="soft" data-t="creditText"></p>
@@ -95,7 +111,8 @@
   </div>
 </dialog>
 
-<noscript>Aplikasi ini perlukan JavaScript. This app needs JavaScript.</noscript>
+<p id="toast" role="status"></p>
+<noscript>This app needs JavaScript. Aplikasi ini perlukan JavaScript.</noscript>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>

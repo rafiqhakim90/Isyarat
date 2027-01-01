@@ -1,86 +1,552 @@
 [
  {
-  "id": "help-assist",
-  "gloss": "HELP / ASSIST",
-  "ms": "Tolong / Bantu",
-  "en": "Help / Assist",
-  "recordings": 3
+  "id": "meet",
+  "en": "Say who you are",
+  "ms": "Kenalkan diri",
+  "signs": [
+   {
+    "id": "i-me",
+    "gloss": "I / ME",
+    "ms": "Saya",
+    "en": "I, me",
+    "camera": false,
+    "recordings": 4
+   },
+   {
+    "id": "name",
+    "gloss": "NAME",
+    "ms": "Nama",
+    "en": "Name",
+    "camera": true,
+    "recordings": 4
+   },
+   {
+    "id": "deaf",
+    "gloss": "DEAF",
+    "ms": "Pekak",
+    "en": "Deaf",
+    "camera": true,
+    "recordings": 5
+   },
+   {
+    "id": "good",
+    "gloss": "GOOD",
+    "ms": "Baik / Bagus",
+    "en": "Good",
+    "camera": true,
+    "recordings": 5
+   },
+   {
+    "id": "bye",
+    "gloss": "BYE",
+    "ms": "Selamat tinggal",
+    "en": "Bye",
+    "camera": true,
+    "recordings": 4
+   },
+   {
+    "id": "sign-language",
+    "gloss": "SIGN LANGUAGE",
+    "ms": "Bahasa isyarat",
+    "en": "Sign language",
+    "camera": false,
+    "recordings": 3
+   }
+  ]
  },
  {
-  "id": "pain-painful",
-  "gloss": "PAIN / PAINFUL",
-  "ms": "Sakit",
-  "en": "Pain / Painful",
-  "recordings": 5
+  "id": "chat",
+  "en": "Keep the chat going",
+  "ms": "Teruskan berbual",
+  "signs": [
+   {
+    "id": "understand",
+    "gloss": "UNDERSTAND",
+    "ms": "Faham",
+    "en": "Understand",
+    "camera": true,
+    "recordings": 4
+   },
+   {
+    "id": "don-t-understand",
+    "gloss": "DON'T UNDERSTAND",
+    "ms": "Tak faham",
+    "en": "Don't understand",
+    "camera": true,
+    "recordings": 5
+   },
+   {
+    "id": "repeat",
+    "gloss": "REPEAT",
+    "ms": "Ulang",
+    "en": "Repeat",
+    "camera": true,
+    "recordings": 5
+   },
+   {
+    "id": "slow-i",
+    "gloss": "SLOW(I)",
+    "ms": "Perlahan",
+    "en": "Slow",
+    "camera": true,
+    "recordings": 4
+   },
+   {
+    "id": "wait",
+    "gloss": "WAIT",
+    "ms": "Tunggu",
+    "en": "Wait",
+    "camera": true,
+    "recordings": 3
+   },
+   {
+    "id": "no",
+    "gloss": "NO",
+    "ms": "Tidak",
+    "en": "No",
+    "camera": true,
+    "recordings": 4
+   }
+  ]
  },
  {
-  "id": "doctor",
-  "gloss": "DOCTOR",
-  "ms": "Doktor",
-  "en": "Doctor",
-  "recordings": 4
+  "id": "feel",
+  "en": "Feelings",
+  "ms": "Perasaan",
+  "signs": [
+   {
+    "id": "happy",
+    "gloss": "HAPPY",
+    "ms": "Gembira",
+    "en": "Happy",
+    "camera": true,
+    "recordings": 4
+   },
+   {
+    "id": "sad",
+    "gloss": "SAD",
+    "ms": "Sedih",
+    "en": "Sad",
+    "camera": true,
+    "recordings": 5
+   },
+   {
+    "id": "tired",
+    "gloss": "TIRED",
+    "ms": "Penat",
+    "en": "Tired",
+    "camera": false,
+    "recordings": 4
+   },
+   {
+    "id": "angry",
+    "gloss": "ANGRY",
+    "ms": "Marah",
+    "en": "Angry",
+    "camera": true,
+    "recordings": 5
+   },
+   {
+    "id": "afraid-scared-fear",
+    "gloss": "AFRAID / SCARED / FEAR",
+    "ms": "Takut",
+    "en": "Afraid",
+    "camera": true,
+    "recordings": 3
+   },
+   {
+    "id": "like",
+    "gloss": "LIKE",
+    "ms": "Suka",
+    "en": "Like",
+    "camera": true,
+    "recordings": 5
+   }
+  ]
  },
  {
-  "id": "water",
-  "gloss": "WATER",
-  "ms": "Air",
-  "en": "Water",
-  "recordings": 4
+  "id": "food",
+  "en": "Eat and drink",
+  "ms": "Makan dan minum",
+  "signs": [
+   {
+    "id": "water",
+    "gloss": "WATER",
+    "ms": "Air",
+    "en": "Water",
+    "camera": true,
+    "recordings": 4
+   },
+   {
+    "id": "eat-food",
+    "gloss": "EAT / FOOD",
+    "ms": "Makan / Makanan",
+    "en": "Eat, food",
+    "camera": false,
+    "recordings": 3
+   },
+   {
+    "id": "drink",
+    "gloss": "DRINK",
+    "ms": "Minum",
+    "en": "Drink",
+    "camera": false,
+    "recordings": 4
+   },
+   {
+    "id": "hungry",
+    "gloss": "HUNGRY",
+    "ms": "Lapar",
+    "en": "Hungry",
+    "camera": true,
+    "recordings": 3
+   },
+   {
+    "id": "thirsty",
+    "gloss": "THIRSTY",
+    "ms": "Dahaga",
+    "en": "Thirsty",
+    "camera": true,
+    "recordings": 4
+   },
+   {
+    "id": "delicious-savoury",
+    "gloss": "DELICIOUS / SAVOURY",
+    "ms": "Sedap",
+    "en": "Delicious",
+    "camera": false,
+    "recordings": 3
+   }
+  ]
  },
  {
-  "id": "name",
-  "gloss": "NAME",
-  "ms": "Nama",
-  "en": "Name",
-  "recordings": 4
+  "id": "help",
+  "en": "Get help",
+  "ms": "Minta tolong",
+  "signs": [
+   {
+    "id": "help-assist",
+    "gloss": "HELP / ASSIST",
+    "ms": "Tolong / Bantu",
+    "en": "Help",
+    "camera": true,
+    "recordings": 3
+   },
+   {
+    "id": "pain-painful",
+    "gloss": "PAIN / PAINFUL",
+    "ms": "Sakit",
+    "en": "Pain",
+    "camera": true,
+    "recordings": 5
+   },
+   {
+    "id": "doctor",
+    "gloss": "DOCTOR",
+    "ms": "Doktor",
+    "en": "Doctor",
+    "camera": true,
+    "recordings": 4
+   },
+   {
+    "id": "fever",
+    "gloss": "FEVER",
+    "ms": "Demam",
+    "en": "Fever",
+    "camera": true,
+    "recordings": 5
+   },
+   {
+    "id": "police",
+    "gloss": "POLICE",
+    "ms": "Polis",
+    "en": "Police",
+    "camera": true,
+    "recordings": 3
+   },
+   {
+    "id": "dangerous",
+    "gloss": "DANGEROUS",
+    "ms": "Bahaya",
+    "en": "Dangerous",
+    "camera": true,
+    "recordings": 4
+   },
+   {
+    "id": "fire",
+    "gloss": "FIRE",
+    "ms": "Api",
+    "en": "Fire",
+    "camera": true,
+    "recordings": 5
+   },
+   {
+    "id": "accident",
+    "gloss": "ACCIDENT",
+    "ms": "Kemalangan",
+    "en": "Accident",
+    "camera": true,
+    "recordings": 5
+   }
+  ]
  },
  {
-  "id": "good",
-  "gloss": "GOOD",
-  "ms": "Baik / Bagus",
-  "en": "Good",
-  "recordings": 5
+  "id": "five",
+  "en": "Count to five",
+  "ms": "Kira sampai lima",
+  "signs": [
+   {
+    "id": "one",
+    "gloss": "ONE",
+    "ms": "Satu",
+    "en": "One",
+    "camera": false,
+    "recordings": 3
+   },
+   {
+    "id": "two",
+    "gloss": "TWO",
+    "ms": "Dua",
+    "en": "Two",
+    "camera": false,
+    "recordings": 3
+   },
+   {
+    "id": "three",
+    "gloss": "THREE",
+    "ms": "Tiga",
+    "en": "Three",
+    "camera": false,
+    "recordings": 3
+   },
+   {
+    "id": "four",
+    "gloss": "FOUR",
+    "ms": "Empat",
+    "en": "Four",
+    "camera": false,
+    "recordings": 3
+   },
+   {
+    "id": "five",
+    "gloss": "FIVE",
+    "ms": "Lima",
+    "en": "Five",
+    "camera": false,
+    "recordings": 3
+   }
+  ]
  },
  {
-  "id": "where",
-  "gloss": "WHERE",
-  "ms": "Di mana",
-  "en": "Where",
-  "recordings": 4
+  "id": "ten",
+  "en": "Six to ten",
+  "ms": "Enam sampai sepuluh",
+  "signs": [
+   {
+    "id": "six",
+    "gloss": "SIX",
+    "ms": "Enam",
+    "en": "Six",
+    "camera": false,
+    "recordings": 3
+   },
+   {
+    "id": "seven",
+    "gloss": "SEVEN",
+    "ms": "Tujuh",
+    "en": "Seven",
+    "camera": false,
+    "recordings": 3
+   },
+   {
+    "id": "eight",
+    "gloss": "EIGHT",
+    "ms": "Lapan",
+    "en": "Eight",
+    "camera": false,
+    "recordings": 3
+   },
+   {
+    "id": "nine",
+    "gloss": "NINE",
+    "ms": "Sembilan",
+    "en": "Nine",
+    "camera": false,
+    "recordings": 3
+   },
+   {
+    "id": "ten",
+    "gloss": "TEN",
+    "ms": "Sepuluh",
+    "en": "Ten",
+    "camera": true,
+    "recordings": 3
+   }
+  ]
  },
  {
-  "id": "happy",
-  "gloss": "HAPPY",
-  "ms": "Gembira",
-  "en": "Happy",
-  "recordings": 4
+  "id": "shop",
+  "en": "At the shop",
+  "ms": "Di kedai",
+  "signs": [
+   {
+    "id": "how-much",
+    "gloss": "HOW MUCH",
+    "ms": "Berapa",
+    "en": "How much",
+    "camera": false,
+    "recordings": 3
+   },
+   {
+    "id": "money",
+    "gloss": "MONEY",
+    "ms": "Duit",
+    "en": "Money",
+    "camera": false,
+    "recordings": 5
+   },
+   {
+    "id": "pay",
+    "gloss": "PAY",
+    "ms": "Bayar",
+    "en": "Pay",
+    "camera": true,
+    "recordings": 4
+   },
+   {
+    "id": "expensive",
+    "gloss": "EXPENSIVE",
+    "ms": "Mahal",
+    "en": "Expensive",
+    "camera": true,
+    "recordings": 5
+   },
+   {
+    "id": "cheap",
+    "gloss": "CHEAP",
+    "ms": "Murah",
+    "en": "Cheap",
+    "camera": false,
+    "recordings": 5
+   }
+  ]
  },
  {
-  "id": "understand",
-  "gloss": "UNDERSTAND",
-  "ms": "Faham",
-  "en": "Understand",
-  "recordings": 4
+  "id": "out",
+  "en": "Out and about",
+  "ms": "Keluar rumah",
+  "signs": [
+   {
+    "id": "where",
+    "gloss": "WHERE",
+    "ms": "Di mana",
+    "en": "Where",
+    "camera": true,
+    "recordings": 4
+   },
+   {
+    "id": "walk",
+    "gloss": "WALK",
+    "ms": "Jalan kaki",
+    "en": "Walk",
+    "camera": true,
+    "recordings": 5
+   },
+   {
+    "id": "car",
+    "gloss": "CAR",
+    "ms": "Kereta",
+    "en": "Car",
+    "camera": true,
+    "recordings": 4
+   },
+   {
+    "id": "bus",
+    "gloss": "BUS",
+    "ms": "Bas",
+    "en": "Bus",
+    "camera": true,
+    "recordings": 3
+   },
+   {
+    "id": "rain",
+    "gloss": "RAIN",
+    "ms": "Hujan",
+    "en": "Rain",
+    "camera": true,
+    "recordings": 5
+   },
+   {
+    "id": "open",
+    "gloss": "OPEN",
+    "ms": "Buka",
+    "en": "Open",
+    "camera": true,
+    "recordings": 5
+   },
+   {
+    "id": "close",
+    "gloss": "CLOSE",
+    "ms": "Tutup",
+    "en": "Close",
+    "camera": true,
+    "recordings": 4
+   }
+  ]
  },
  {
-  "id": "sleep",
-  "gloss": "SLEEP",
-  "ms": "Tidur",
-  "en": "Sleep",
-  "recordings": 5
- },
- {
-  "id": "tired",
-  "gloss": "TIRED",
-  "ms": "Penat",
-  "en": "Tired",
-  "recordings": 4
- },
- {
-  "id": "rain",
-  "gloss": "RAIN",
-  "ms": "Hujan",
-  "en": "Rain",
-  "recordings": 5
+  "id": "learn",
+  "en": "Learn and work",
+  "ms": "Belajar dan kerja",
+  "signs": [
+   {
+    "id": "learn",
+    "gloss": "LEARN",
+    "ms": "Belajar",
+    "en": "Learn",
+    "camera": true,
+    "recordings": 5
+   },
+   {
+    "id": "know",
+    "gloss": "KNOW",
+    "ms": "Tahu",
+    "en": "Know",
+    "camera": true,
+    "recordings": 3
+   },
+   {
+    "id": "don-t-know",
+    "gloss": "DON'T KNOW",
+    "ms": "Tak tahu",
+    "en": "Don't know",
+    "camera": true,
+    "recordings": 5
+   },
+   {
+    "id": "work",
+    "gloss": "WORK",
+    "ms": "Kerja",
+    "en": "Work",
+    "camera": true,
+    "recordings": 5
+   },
+   {
+    "id": "sleep",
+    "gloss": "SLEEP",
+    "ms": "Tidur",
+    "en": "Sleep",
+    "camera": true,
+    "recordings": 5
+   },
+   {
+    "id": "apologize",
+    "gloss": "APOLOGIZE",
+    "ms": "Minta maaf",
+    "en": "Sorry",
+    "camera": false,
+    "recordings": 3
+   }
+  ]
  }
 ]

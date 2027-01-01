@@ -6,15 +6,18 @@ import { unpackTake } from '../src/format.js';
 import { Tracker } from '../src/tracker.js';
 
 const read = (path) => JSON.parse(readFileSync(new URL(`../data/${path}`, import.meta.url), 'utf8'));
-export const LIST = read('signs.json');
-export const SIGNS = Object.fromEntries(LIST.map(({ id }) => {
+export const COURSE = read('signs.json');
+export const ALL = COURSE.flatMap((unit) => unit.signs);
+/** The signs that are practised in front of the camera. */
+export const LIST = ALL.filter((s) => s.camera);
+export const SIGNS = Object.fromEntries(ALL.map(({ id }) => {
   const { takes, fps } = read(`signs/${id}.json`);
   return [id, { id, takes: takes.map((t) => unpackTake(t, fps)) }];
 }));
 
 /** The sign without one recording: what an honest test compares that recording with. */
 export const without = (id, take) => ({ id, takes: SIGNS[id].takes.filter((_, i) => i !== take) });
-export const rivalsOf = (id) => Object.values(SIGNS).filter((s) => s.id !== id);
+export const rivalsOf = (id) => LIST.filter((s) => s.id !== id).map((s) => SIGNS[s.id]);
 
 // A repeatable random number, so that a test never fails by chance.
 function random(seed) {

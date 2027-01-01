@@ -22,8 +22,19 @@ const BRIDGE_MS = 300; // a hand lost for less than this is filled in
 const PALM = [0, 5, 9, 17]; // wrist and three knuckles
 export const FINGERS = ['thumb', 'index', 'middle', 'ring', 'pinky'];
 
+// The shape of a recorded hand never changes, so it is worked out once.
+const shapes = new WeakMap();
+
 /** Shape of one hand, from its 3D points. Every number survives turning or moving the hand. */
 function shape(p, side) {
+  const known = shapes.get(p);
+  if (known?.side === side) return known.shape;
+  const made = { side, shape: findShape(p, side) };
+  shapes.set(p, made);
+  return made.shape;
+}
+
+function findShape(p, side) {
   const fingers = [5, 9, 13, 17].map((k) => {
     const palm = sub(p[k], p[0]), first = sub(p[k + 1], p[k]), second = sub(p[k + 2], p[k + 1]);
     return { knuckle: angle(palm, first), middle: angle(first, second), first };
@@ -94,9 +105,12 @@ export function measure(frames, view = null) {
         hands[side] = wrist && wrist[1] > UP + 0.2 ? { pos: wrist, up: true, lost: true } : null;
         continue;
       }
-      const at = (points.picture ?? points).map((p) => project(p, o)).map(([x, y]) => [x, y > 0 ? y * up : y]);
-      const mean = (list) => [0, 1].map((k) => list.reduce((s, i) => s + at[i][k], 0) / list.length);
-      const pos = mean(PALM);
+      const pos = [0, 0];
+      for (const i of PALM) {
+        const [x, y] = project((points.picture ?? points)[i], o);
+        pos[0] += x / PALM.length;
+        pos[1] += (y > 0 ? y * up : y) / PALM.length;
+      }
       hands[side] = { pos, up: pos[1] > UP, move: [0, 0], ...shape(points, side) };
     }
     return { t: f.t, body: !!body, hands, source: f };

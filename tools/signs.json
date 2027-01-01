@@ -1,14 +1,82 @@
 [
-  { "gloss": "HELP / ASSIST", "ms": "Tolong / Bantu", "en": "Help / Assist" },
-  { "gloss": "PAIN / PAINFUL", "ms": "Sakit", "en": "Pain / Painful" },
-  { "gloss": "DOCTOR", "ms": "Doktor", "en": "Doctor" },
-  { "gloss": "WATER", "ms": "Air", "en": "Water" },
-  { "gloss": "NAME", "ms": "Nama", "en": "Name" },
-  { "gloss": "GOOD", "ms": "Baik / Bagus", "en": "Good" },
-  { "gloss": "WHERE", "ms": "Di mana", "en": "Where" },
-  { "gloss": "HAPPY", "ms": "Gembira", "en": "Happy" },
-  { "gloss": "UNDERSTAND", "ms": "Faham", "en": "Understand" },
-  { "gloss": "SLEEP", "ms": "Tidur", "en": "Sleep" },
-  { "gloss": "TIRED", "ms": "Penat", "en": "Tired" },
-  { "gloss": "RAIN", "ms": "Hujan", "en": "Rain" }
+  { "id": "meet", "en": "Say who you are", "ms": "Kenalkan diri", "signs": [
+    { "gloss": "I / ME", "ms": "Saya", "en": "I, me", "camera": false },
+    { "gloss": "NAME", "ms": "Nama", "en": "Name" },
+    { "gloss": "DEAF", "ms": "Pekak", "en": "Deaf" },
+    { "gloss": "GOOD", "ms": "Baik / Bagus", "en": "Good" },
+    { "gloss": "BYE", "ms": "Selamat tinggal", "en": "Bye" },
+    { "gloss": "SIGN LANGUAGE", "ms": "Bahasa isyarat", "en": "Sign language", "camera": false }
+  ] },
+  { "id": "chat", "en": "Keep the chat going", "ms": "Teruskan berbual", "signs": [
+    { "gloss": "UNDERSTAND", "ms": "Faham", "en": "Understand" },
+    { "gloss": "DON'T UNDERSTAND", "ms": "Tak faham", "en": "Don't understand" },
+    { "gloss": "REPEAT", "ms": "Ulang", "en": "Repeat" },
+    { "gloss": "SLOW(I)", "ms": "Perlahan", "en": "Slow" },
+    { "gloss": "WAIT", "ms": "Tunggu", "en": "Wait" },
+    { "gloss": "NO", "ms": "Tidak", "en": "No" }
+  ] },
+  { "id": "feel", "en": "Feelings", "ms": "Perasaan", "signs": [
+    { "gloss": "HAPPY", "ms": "Gembira", "en": "Happy" },
+    { "gloss": "SAD", "ms": "Sedih", "en": "Sad" },
+    { "gloss": "TIRED", "ms": "Penat", "en": "Tired", "camera": false },
+    { "gloss": "ANGRY", "ms": "Marah", "en": "Angry" },
+    { "gloss": "AFRAID / SCARED / FEAR", "ms": "Takut", "en": "Afraid" },
+    { "gloss": "LIKE", "ms": "Suka", "en": "Like" }
+  ] },
+  { "id": "food", "en": "Eat and drink", "ms": "Makan dan minum", "signs": [
+    { "gloss": "WATER", "ms": "Air", "en": "Water" },
+    { "gloss": "EAT / FOOD", "ms": "Makan / Makanan", "en": "Eat, food", "camera": false },
+    { "gloss": "DRINK", "ms": "Minum", "en": "Drink", "camera": false },
+    { "gloss": "HUNGRY", "ms": "Lapar", "en": "Hungry" },
+    { "gloss": "THIRSTY", "ms": "Dahaga", "en": "Thirsty" },
+    { "gloss": "DELICIOUS / SAVOURY", "ms": "Sedap", "en": "Delicious", "camera": false }
+  ] },
+  { "id": "help", "en": "Get help", "ms": "Minta tolong", "signs": [
+    { "gloss": "HELP / ASSIST", "ms": "Tolong / Bantu", "en": "Help" },
+    { "gloss": "PAIN / PAINFUL", "ms": "Sakit", "en": "Pain" },
+    { "gloss": "DOCTOR", "ms": "Doktor", "en": "Doctor" },
+    { "gloss": "FEVER", "ms": "Demam", "en": "Fever" },
+    { "gloss": "POLICE", "ms": "Polis", "en": "Police" },
+    { "gloss": "DANGEROUS", "ms": "Bahaya", "en": "Dangerous" },
+    { "gloss": "FIRE", "ms": "Api", "en": "Fire" },
+    { "gloss": "ACCIDENT", "ms": "Kemalangan", "en": "Accident" }
+  ] },
+  { "id": "five", "en": "Count to five", "ms": "Kira sampai lima", "signs": [
+    { "gloss": "ONE", "ms": "Satu", "en": "One", "camera": false },
+    { "gloss": "TWO", "ms": "Dua", "en": "Two", "camera": false },
+    { "gloss": "THREE", "ms": "Tiga", "en": "Three", "camera": false },
+    { "gloss": "FOUR", "ms": "Empat", "en": "Four", "camera": false },
+    { "gloss": "FIVE", "ms": "Lima", "en": "Five", "camera": false }
+  ] },
+  { "id": "ten", "en": "Six to ten", "ms": "Enam sampai sepuluh", "signs": [
+    { "gloss": "SIX", "ms": "Enam", "en": "Six", "camera": false },
+    { "gloss": "SEVEN", "ms": "Tujuh", "en": "Seven", "camera": false },
+    { "gloss": "EIGHT", "ms": "Lapan", "en": "Eight", "camera": false },
+    { "gloss": "NINE", "ms": "Sembilan", "en": "Nine", "camera": false },
+    { "gloss": "TEN", "ms": "Sepuluh", "en": "Ten" }
+  ] },
+  { "id": "shop", "en": "At the shop", "ms": "Di kedai", "signs": [
+    { "gloss": "HOW MUCH", "ms": "Berapa", "en": "How much", "camera": false },
+    { "gloss": "MONEY", "ms": "Duit", "en": "Money", "camera": false },
+    { "gloss": "PAY", "ms": "Bayar", "en": "Pay" },
+    { "gloss": "EXPENSIVE", "ms": "Mahal", "en": "Expensive" },
+    { "gloss": "CHEAP", "ms": "Murah", "en": "Cheap", "camera": false }
+  ] },
+  { "id": "out", "en": "Out and about", "ms": "Keluar rumah", "signs": [
+    { "gloss": "WHERE", "ms": "Di mana", "en": "Where" },
+    { "gloss": "WALK", "ms": "Jalan kaki", "en": "Walk" },
+    { "gloss": "CAR", "ms": "Kereta", "en": "Car" },
+    { "gloss": "BUS", "ms": "Bas", "en": "Bus" },
+    { "gloss": "RAIN", "ms": "Hujan", "en": "Rain" },
+    { "gloss": "OPEN", "ms": "Buka", "en": "Open" },
+    { "gloss": "CLOSE", "ms": "Tutup", "en": "Close" }
+  ] },
+  { "id": "learn", "en": "Learn and work", "ms": "Belajar dan kerja", "signs": [
+    { "gloss": "LEARN", "ms": "Belajar", "en": "Learn" },
+    { "gloss": "KNOW", "ms": "Tahu", "en": "Know" },
+    { "gloss": "DON'T KNOW", "ms": "Tak tahu", "en": "Don't know" },
+    { "gloss": "WORK", "ms": "Kerja", "en": "Work" },
+    { "gloss": "SLEEP", "ms": "Tidur", "en": "Sleep" },
+    { "gloss": "APOLOGIZE", "ms": "Minta maaf", "en": "Sorry", "camera": false }
+  ] }
 ]

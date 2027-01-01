@@ -44,7 +44,8 @@ async function main() {
   mkdirSync(cache, { recursive: true });
   mkdirSync(join(out, 'signs'), { recursive: true });
 
-  const signs = JSON.parse(readFileSync(option('--signs', join(HERE, 'signs.json')), 'utf8'));
+  const units = JSON.parse(readFileSync(option('--signs', join(HERE, 'signs.json')), 'utf8'));
+  const signs = units.flatMap((unit) => unit.signs);
   for (const sign of signs) sign.id = slug(sign.gloss);
   const target = (sign) => join(out, 'signs', `${sign.id}.json`);
   const todo = signs.filter((sign) => args.includes('--all') || !existsSync(target(sign)));
@@ -69,6 +70,21 @@ async function main() {
   }));
   console.log(`${signs.length} signs, ${todo.length} to convert, ${jobs.length} files to fetch (copies skipped)`);
 
+  // Written as soon as its last recording is in, so that a broken download loses nothing.
+  const write = (sign) => {
+    const all = jobs.filter((j) => j.sign === sign).sort((a, b) => a.name.localeCompare(b.name));
+    if (!all.every((j) => j.result)) return;
+    const takes = all.filter((j) => j.result.travel >= FROZEN);
+    for (const j of all) if (!takes.includes(j)) console.log(`note: ${j.name} does not move at all, left out`);
+    if (!takes.length) throw new Error(`${sign.gloss} has no usable recording`);
+    writeFileSync(target(sign), JSON.stringify({
+      id: sign.id, gloss: sign.gloss, fps: FPS,
+      source: 'MySign (mysigner/MySign), Shen et al. 2026, CC BY-NC-SA 4.0. Converted: joints only, 30 fps, turned to face the viewer, trimmed.',
+      takes: takes.map((j) => ({ signers: j.signers, file: j.name, frames: j.result.frames, data: j.result.data })),
+    }));
+    if (takes.length < 5) console.log(`note: ${sign.gloss} has ${takes.length} different usable recordings, not 5`);
+  };
+
   let next = 0, done = 0;
   await Promise.all(Array.from({ length: Math.min(4, jobs.length, availableParallelism()) }, async () => {
     const worker = new Worker(fileURLToPath(import.meta.url), { workerData: { cache, keep } });
@@ -79,26 +95,18 @@ async function main() {
       if (error) throw new Error(`${job.name}: ${error}`);
       job.result = result;
       console.log(`${String(++done).padStart(3)}/${jobs.length}  ${job.name}  ${result.frames} frames`);
+      write(job.sign);
     }
     await worker.terminate();
   }));
 
-  for (const sign of todo) {
-    const all = jobs.filter((j) => j.sign === sign).sort((a, b) => a.name.localeCompare(b.name));
-    const takes = all.filter((j) => j.result.travel >= FROZEN);
-    for (const j of all) if (!takes.includes(j)) console.log(`note: ${j.name} does not move at all, left out`);
-    if (!takes.length) throw new Error(`${sign.gloss} has no usable recording`);
-    writeFileSync(target(sign), JSON.stringify({
-      id: sign.id, gloss: sign.gloss, fps: FPS,
-      source: 'MySign (mysigner/MySign), Shen et al. 2026, CC BY-NC-SA 4.0. Converted: joints only, 30 fps, turned to face the viewer, trimmed.',
-      takes: takes.map((j) => ({ signers: j.signers, file: j.name, frames: j.result.frames, data: j.result.data })),
-    }));
-    if (takes.length < 5) console.log(`note: ${sign.gloss} has ${takes.length} different usable recordings, not 5`);
-  }
   const wanted = new Set(signs.map((sign) => `${sign.id}.json`));
   for (const file of readdirSync(join(out, 'signs'))) if (!wanted.has(file)) rmSync(join(out, 'signs', file));
-  writeFileSync(join(out, 'signs.json'), JSON.stringify(signs.map(({ id, gloss, ms, en }) => ({
-    id, gloss, ms, en, recordings: JSON.parse(readFileSync(target({ id }), 'utf8')).takes.length,
+  writeFileSync(join(out, 'signs.json'), JSON.stringify(units.map((unit) => ({
+    ...unit,
+    signs: unit.signs.map(({ id, gloss, ms, en, camera = true }) => ({
+      id, gloss, ms, en, camera, recordings: JSON.parse(readFileSync(target({ id }), 'utf8')).takes.length,
+    })),
   })), null, 1) + '\n');
   console.log(`${signs.length} signs are ready in ${out}`);
 }
@@ -139,7 +147,7 @@ async function convert({ name, hash }) {
         renameSync(path + '.part', path);
         break;
       } catch (error) {
-        if (attempt === 4) throw error;
+        if (attempt === 6) throw error;
         await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt));
       }
     }
